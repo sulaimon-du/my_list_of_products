@@ -151,7 +151,50 @@ class ProductService:
         print(f"\n Общая сумма продуктов: {final_total}\n")
 
 
-my_list = ProductService(r"products.txt")
-my_list.list_products()
-my_list.edit_product()
-my_list.delete_product()
+def run():
+    print("\n|----------------------------------------|")
+    print("|             Список товаров             |")
+    print("|----------------------------------------|\n")
+    print("Введите название/путь файла или (нажмите оставьте пустым для выбора файла products.txt): ")
+
+
+    filename = input("> ").strip()
+    if not filename:
+        filename = "products.txt"
+
+
+    try:
+        service = ProductService(filename)
+        print(f"Загружен файл: {filename}")
+    except Exception as e:
+        print(f"Ошибка файла: {e}")
+        return       
+    
+    counter = 0
+    while True:
+        counter += 1
+        print(f"\n Действие #{counter} | Файл: {filename}")
+        print("1 Добавить | 2 Изменить | 3 Удалить")
+        print("4 Список   | 5 Сумма    | 0 Выход")
+
+        choice = input("> ")
+
+        if choice == '1':
+            service.add_product()
+        elif choice == '2':
+            service.edit_product()
+        elif choice == '3':
+            service.delete_product()
+        elif choice == '4':
+            service.list_products()
+        elif choice == '5':
+            service.get_total()
+        elif choice == '0':
+            print("Пока!")
+            break
+        else:
+            print("Выберите 0-5")
+
+
+if __name__ == "__main__":
+    run()
