@@ -34,7 +34,7 @@ class Product:
 
 class WorkWithFile:
     def __init__(self, file_path: Path):
-        self.file_path = Path(file_path)
+        self.file_path = file_path
         self._validate_file()
 
     def _validate_file(self):
@@ -61,15 +61,45 @@ class WorkWithFile:
                 f.write(f"{product}\n")
 
 
-file1 = WorkWithFile(r"C:\Users\Blade\Desktop\Alif\Product\products.txt")
-print(file1.read_all())
+class ProductService:
+    def __init__(self, filename: str):
+        self.file_worker = WorkWithFile(Path(filename))
+        self.products = self.file_worker.read_all()
 
-file2 = WorkWithFile("product.txt")
+    def list_products(self):
+        if not self.products:
+            print("Список пуст.")
+            return
+        print(f"\n Продукты ({len(self.products)} шт.):\n")
+        for idx, product in enumerate(self.products, 1):
+            print(f"{idx}. {product}")
+        print()
 
-products = [
-    Product("Соль", 2),
-    Product("Сода", 10)
-]
 
-file2.save_all(products)
-print(file2.read_all()) 
+    def add_product(self):
+        print("Добавление продукта")
+        name = input("Название: ").strip()
+        if not name:
+            print("Название не может быть пустым")
+            return
+        try:
+            price = float(input("Цена: ").strip())
+            if price <= 0:
+                raise ValueError("Цена должна быть положительной")
+            self.products.append(Product(name, price))
+            self.file_worker.save_all(self.products)
+            print(f"Добавлено: {Product(name, price)}")
+        except ValueError as e:
+            print(f"Ошибка: {e}")
+
+
+    def get_total(self):
+        total = sum(product.price for product in self.products)
+        final_total = int(total) if total.is_integer() else total
+        print(f"\n Общая сумма продуктов: {final_total}\n")
+
+
+my_list = ProductService(r"products.txt")
+my_list.list_products()
+#my_list.add_product()
+my_list.get_total()
