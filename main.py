@@ -67,6 +67,9 @@ class ProductService:
         self.products = self.file_worker.read_all()
 
     def list_products(self):
+        """
+        Print products <- class_object 
+        """
         if not self.products:
             print("Список пуст.")
             return
@@ -77,6 +80,9 @@ class ProductService:
 
 
     def add_product(self):
+        """
+        Add product with console input 
+        """
         print("Добавление продукта")
         name = input("Название: ").strip()
         if not name:
@@ -93,7 +99,53 @@ class ProductService:
             print(f"Ошибка: {e}")
 
 
+    def edit_product(self):
+        """
+        Edit product with console input 
+        """
+        self.list_products()
+        if not self.products:
+            return
+        
+        try:
+            idx = int(input("\n Номер для изменения: ")) - 1
+            if 0 <= idx < len(self.products):
+                current_product = self.products[idx]
+                new_name = input(f"Новое название ({current_product.name}): ").strip() or current_product.name
+                new_price_str = input(f"Новая цена ({current_product.price}): ").strip()
+                new_price = float(new_price_str) if new_price_str else current_product.price
+
+                self.products[idx] = Product(new_name, new_price)
+                self.file_worker.save_all(self.products)
+                print("Товар обновлен!")
+        except ValueError as e:
+            print(f"Ошибка ввода: {e}")
+
+
+    def delete_product(self):
+        """
+        Delete product with console input 
+        """
+        self.list_products()
+        if not self.products:
+            return
+        
+        try:
+            idx = int(input("\nНомер для удаления: ")) - 1
+            if 0 <= idx < len(self.products):
+                removed = self.products.pop(idx)
+                self.file_worker.save_all(self.products)
+                print(f"Удалено:  {removed.name}")
+            else:
+                print("Неверный номер")
+        except ValueError:
+            print("Ошибка ввода") 
+
+
     def get_total(self):
+        """
+        Get total products price <- object products <- input file_name
+        """
         total = sum(product.price for product in self.products)
         final_total = int(total) if total.is_integer() else total
         print(f"\n Общая сумма продуктов: {final_total}\n")
@@ -101,5 +153,5 @@ class ProductService:
 
 my_list = ProductService(r"products.txt")
 my_list.list_products()
-#my_list.add_product()
-my_list.get_total()
+my_list.edit_product()
+my_list.delete_product()
