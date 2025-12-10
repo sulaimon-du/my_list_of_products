@@ -2,10 +2,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+LISTS_DIR = Path("lists")
+
+
 @dataclass
 class Product:
     """
-    Продукт с названием и ценой
+    Продукт с названием и ценой\n
+    -> name, price -> Product(name, price)\n
+    Product -> name - price 
     """
     name: str
     price: float
@@ -33,16 +38,27 @@ class Product:
         
 
 class WorkWithFile:
+    """
+    Чтение и запись продуктов из/в файл/а\n
+    -> file_path -> validate -> read|save
+    """
     def __init__(self, file_path: Path):
-        self.file_path = file_path
+        self.file_path = LISTS_DIR / file_path if len(file_path.parts) == 1 else file_path 
         self._validate_file()
 
     def _validate_file(self):
+        """
+        Проверка на расширение
+        """
         if self.file_path.suffix not in {'.txt', '.md'}:
             raise ValueError("Разрешены только .txt и .md файлы")
         
 
     def read_all(self): #list(Product)
+        """
+        Чтение файла\n
+        -> list(products(Product,...))
+        """
         if not self.file_path.exists():
             return []
             
@@ -55,6 +71,10 @@ class WorkWithFile:
 
 
     def save_all(self, products):
+        """
+        Сохранение продуктов\n
+        -> products -> file 
+        """
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
         with self.file_path.open('w', encoding='utf-8') as f:
             for product in products:
@@ -62,6 +82,11 @@ class WorkWithFile:
 
 
 class ProductService:
+    """
+    Осуществление программы\n
+    -> filename -> init object WorkWithFile(filename), products\n 
+    -> list_products | add_product | edit_product | get_total
+    """
     def __init__(self, filename: str):
         self.file_worker = WorkWithFile(Path(filename))
         self.products = self.file_worker.read_all()
@@ -152,6 +177,10 @@ class ProductService:
 
 
 def run():
+    """
+    Запуск программы\n
+    Интерфейс c выборо действий и вводом данных
+    """
     print("\n|----------------------------------------|")
     print("|             Список товаров             |")
     print("|----------------------------------------|\n")
